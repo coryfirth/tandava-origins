@@ -70,6 +70,4 @@
   border-color: rgba(143,165,148,.18);
   box-shadow: 0 30px 60px rgba(8,18,12,.38);
 }
-.nu-why__cap { color: #B9B4A8; }
-.nu-why__cap i { background: #C8875A; }
 .nu-why :focus-visible { outline-color: #C8875A; }

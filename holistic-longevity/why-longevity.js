@@ -100,7 +100,9 @@
     t0 = performance.now();
     tabs.forEach(function (t, k) { t.setAttribute('aria-selected', k === i ? 'true' : 'false'); });
     place(i);
-    capText.textContent = STEPS[i].caption;
+    /* This page shows no caption over the panel, so the line is only set
+       when the element is there. The aria label still names each state. */
+    if (capText) { capText.textContent = STEPS[i].caption; }
     canvas.setAttribute('aria-label', STEPS[i].aria);
     /* With motion turned off there is no animation frame running, so the
        panel is redrawn here instead, straight to this step's end state. */
@@ -212,7 +214,7 @@
     var FS = W < 430 ? 11 : 13;
     var PH = FS + 11;
     var guard = capText ? capText.getBoundingClientRect().bottom -
-                          canvas.getBoundingClientRect().top + 10 : 44;
+                          canvas.getBoundingClientRect().top + 10 : 16;
     function label(p, txt, color, dy, a) {
       var q = P(p);
       x.globalAlpha = a === undefined ? 1 : a;
