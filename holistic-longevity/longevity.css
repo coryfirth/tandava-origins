@@ -30,6 +30,14 @@
    is what lets both bodies show rather than two head-and-shoulders slivers. */
 .nu-hero__pair { aspect-ratio: 1/1; }
 
+/* The names stay at the foot of the box. Lining the two faces up puts
+   Koya's bun within 7% of the top edge, so a card up there would sit on
+   her hair. */
+
+/* This page's "This is for you if" photo is a tall portrait, not the
+   landscape the Neuro page uses, so it needs no sideways offset. */
+.nu-for__media img { object-position: 50% 48%; }
+
 /* ------------------------------------------- three stretches, not weeks -- */
 .hl-miles { padding-top: 14px; border-top: 1px solid rgba(48,64,40,.1); }
 .hl-miles__track { display: flex; gap: 6px; }
