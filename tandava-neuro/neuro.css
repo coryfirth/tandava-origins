@@ -21,11 +21,26 @@
 
 /* ------------------------------------------------------------------ hero -- */
 .nu-hero { padding: 0 var(--pad-x) clamp(64px,8vw,112px); background: var(--paper); }
-.nu-hero__grid { display: flex; flex-wrap: wrap; align-items: center; gap: clamp(32px,5vw,72px); padding-top: clamp(28px,3.4vw,52px); }
-/* The plate runs the full width of the page above the hero. */
-.nu-hero__band { max-width: var(--wrap); margin: 0 auto; padding-top: clamp(26px,3.2vw,44px); }
+.nu-hero__grid { display: flex; flex-wrap: wrap; align-items: center; gap: clamp(32px,5vw,72px); padding-top: clamp(40px,5vw,80px); }
 .nu-hero__copy { flex: 1.3 1 460px; min-width: 0; display: flex; flex-direction: column; gap: 22px; }
 .nu-hero__say { display: flex; flex-direction: column; gap: 22px; }
+/* The programme identifier. An eyebrow in the page accent above the headline,
+   and the facts on one quiet line under the buttons. Both pages use the same
+   markup, so each takes its own accent with no extra rules. */
+.nu-hero__head { display: flex; flex-direction: column; gap: 10px; }
+.nu-hero__eyebrow {
+  font-family: var(--label); font-weight: 600; font-size: 11.5px;
+  letter-spacing: .16em; text-transform: uppercase; color: var(--nb);
+}
+.nu-hero__facts {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 5px 11px;
+  font-size: 14px; color: var(--muted); font-variant-numeric: tabular-nums;
+}
+.nu-hero__facts b { font-weight: 600; color: var(--body); }
+.nu-hero__facts i { width: 3px; height: 3px; border-radius: 999px; background: rgba(48,64,40,.3); flex: none; }
+/* Green stays green on both pages: it reads as "open", not as the accent. */
+.nu-hero__status { display: inline-flex; align-items: center; gap: 7px; color: #175F4A; font-weight: 600; }
+.nu-hero__status::before { content: ""; width: 7px; height: 7px; border-radius: 999px; background: #1C7A5E; flex: none; }
 .nu-hero__title { font-size: clamp(36px,4.4vw,64px); line-height: 1.08; letter-spacing: -.045em; }
 .nu-hero__text { margin: 0; font-size: clamp(17px,1.35vw,20px); line-height: 1.6; color: var(--body); max-width: 56ch; text-wrap: pretty; }
 .nu-hero__actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px; }
@@ -403,44 +418,3 @@
   .nu-step__what { gap: 0; }
 }
 
-/* ==========================================================================
-   Programme plate. A row of four columns under the hero paragraph: who the
-   programme is with, how long, what format, and whether it is open. No card
-   and no fill, just hairlines, so it reads as a spec line rather than a
-   second headline. It takes no accent, so the same markup suits both pages.
-   ========================================================================== */
-.plate {
-  display: grid;
-  grid-template-columns: minmax(0, 1.6fr) repeat(3, minmax(0, 1fr));
-  border-top: 1px solid var(--hairline-2);
-  border-bottom: 1px solid var(--hairline-2);
-}
-.plate__col {
-  min-width: 0; padding: 13px 16px;
-  display: flex; flex-direction: column; gap: 4px; justify-content: center;
-  border-left: 1px solid var(--hairline-2);
-}
-/* The first column lines its text up with the headline above it. */
-.plate__col:first-child { border-left: 0; padding-left: 0; }
-.plate__k {
-  font-family: var(--label); font-weight: 600; font-size: 10px;
-  letter-spacing: .14em; text-transform: uppercase; color: var(--muted);
-}
-.plate__v { font-size: 14px; font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; }
-.plate__v--name { font-family: var(--serif); font-weight: 500; font-size: 17px; letter-spacing: -.02em; }
-/* The one filled element in the row, so "open" is the thing the eye lands on. */
-.plate__pill {
-  align-self: start; display: inline-flex; align-items: center; gap: 6px;
-  background: #1C7A5E; color: #FFFFFF; border-radius: 999px;
-  padding: 4px 11px 4px 9px;
-  font-family: var(--label); font-weight: 600; font-size: 11.5px; letter-spacing: .04em;
-}
-.plate__pill::before { content: ""; width: 6px; height: 6px; border-radius: 999px; background: rgba(255,255,255,.75); flex: none; }
-
-/* Four columns do not fit a phone, so they fold into two rows of two. */
-@media (max-width: 620px) {
-  .plate { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .plate__col { padding: 11px 14px; }
-  .plate__col:nth-child(2n+1) { border-left: 0; padding-left: 0; }
-  .plate__col:nth-child(n+3) { border-top: 1px solid var(--hairline-2); }
-}
