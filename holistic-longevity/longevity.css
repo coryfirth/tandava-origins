@@ -24,12 +24,6 @@
 .nu-intake__bar { background: rgba(188,122,72,.14); }
 .nu-path__weeks i { background: rgba(188,122,72,.18); }
 
-/* ---------------------------------------------------------- hero photos -- */
-/* A square pair box rather than Neuro's 4:5. The box is split into two
-   columns, so the taller it is the narrower each photo gets cropped; square
-   is what lets both bodies show rather than two head-and-shoulders slivers. */
-.nu-hero__pair { aspect-ratio: 1/1; }
-
 /* The names stay at the foot of the box. Lining the two faces up puts
    Koya's bun within 7% of the top edge, so a card up there would sit on
    her hair. */
