@@ -18,7 +18,6 @@
 
 /* The handful of places neuro.css writes the blue out longhand rather than
    through the variable. Same rules, same weights, clay values. */
-.nu-step__icons[data-who="manesh"] span { background: rgba(188,122,72,.1); }
 .nu-tab[aria-selected="true"] { border-color: rgba(188,122,72,.35); }
 .nu-tab__bar { background: rgba(188,122,72,.14); }
 .nu-intake__bar { background: rgba(188,122,72,.14); }
@@ -71,3 +70,16 @@
   box-shadow: 0 30px 60px rgba(8,18,12,.38);
 }
 .nu-why :focus-visible { outline-color: #C8875A; }
+
+/* ==========================================================================
+   Program Overview. Two tracks, and on this page both of them were reading
+   as the same brown, since the accent swap turned the Neuro blue into clay.
+   Koya keeps the terracotta, Cory takes the sage from the Why section, so
+   the colour on a week tells you whose week it is.
+   ========================================================================== */
+.nu-step__k[data-who="cory"] { color: #5A6E61; }
+.nu-step__k[data-who="koya"] { color: #A5673B; }
+.nu-step__dots i[data-on="cory"] { background: #8FA594; }
+.nu-step__dots i[data-on="koya"] { background: #C8875A; }
+.nu-step__icons[data-who="cory"] span { background: rgba(143,165,148,.16); color: #5A6E61; }
+.nu-step__icons[data-who="koya"] span { background: rgba(200,135,90,.14); color: #A5673B; }
