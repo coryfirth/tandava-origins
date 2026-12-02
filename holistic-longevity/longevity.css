@@ -1,0 +1,69 @@
+/* ==========================================================================
+   Holistic Longevity. Loads after neuro.css, which this page borrows whole.
+   Only the third card state differs from /tandava-neuro/, so this file holds
+   that state and nothing else.
+   ========================================================================== */
+
+/* The 90-day plan carries four blocks where Neuro's coaching state carried
+   two, so the stage needs more height. States 1 and 2 are unchanged; they
+   simply sit in a slightly taller box. */
+@media (min-width: 761px) { .nu-stage { min-height: clamp(360px, 40vw, 420px); } }
+
+.hl-plan { display: flex; flex-direction: column; gap: 10px; height: 100%; }
+.hl-plan__k { font-size: 13px; color: var(--muted); }
+
+/* --------------------------------------------------- daily ritual stack -- */
+/* Time of day on the left, rituals on the right. Below 560px the label sits
+   above its chips instead, so nothing is squeezed into a 70px column. */
+.hl-ritual {
+  display: grid; grid-template-columns: 78px minmax(0,1fr); gap: 10px;
+  align-items: start; padding: 6px 0; border-top: 1px solid rgba(48,64,40,.1);
+}
+.hl-ritual .hl-plan__k { padding-top: 7px; }
+.hl-ritual .nu-intake__chips { margin-top: 0; }
+
+/* ------------------------------------------------------- 90-day milestones -- */
+.hl-miles { padding-top: 10px; border-top: 1px solid rgba(48,64,40,.1); }
+.hl-miles__track { display: flex; gap: 6px; margin-top: 8px; }
+.hl-miles__track i {
+  flex: 1; height: 8px; border-radius: 999px; display: block;
+  background: rgba(180,205,230,.3);
+}
+.hl-miles__track i[data-on="true"] { background: var(--nb); }
+.hl-miles__labels { display: flex; gap: 6px; margin-top: 7px; }
+.hl-miles__labels span { flex: 1; font-size: 11.5px; line-height: 1.3; color: var(--muted); }
+.hl-miles__labels span[data-on="true"] { color: var(--nb-ink); font-weight: 600; }
+
+/* ---------------------------------------------------------- goal tracker -- */
+.hl-goals { padding-top: 10px; border-top: 1px solid rgba(48,64,40,.1); }
+.hl-goal {
+  display: grid; grid-template-columns: minmax(0,1fr) 86px 42px; gap: 10px;
+  align-items: center; padding: 4px 0; font-size: 13px; color: var(--ink);
+}
+.hl-goal__track { position: relative; height: 6px; border-radius: 999px; background: rgba(180,205,230,.3); }
+.hl-goal__fill {
+  position: absolute; top: 0; bottom: 0; border-radius: 999px;
+  background: var(--nb-soft); left: var(--a); right: calc(100% - var(--b));
+}
+.hl-goal__dot {
+  position: absolute; top: 50%; width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px;
+  border-radius: 999px; background: var(--nb); display: block;
+}
+.hl-goal__dot--start { background: var(--nb-soft); }
+.hl-goal__n { font-size: 12px; color: var(--muted); text-align: right; font-variant-numeric: tabular-nums; }
+
+.hl-plan__foot { margin: 0; padding-top: 8px; text-align: center; font-style: italic; font-size: 13px; color: var(--muted); }
+
+/* The blocks fade in one after another, the way the other two states do. */
+.hl-fade { opacity: 0; transform: translateY(6px); }
+.nu-view[data-on="true"] .hl-fade { animation: nu-rise .5s var(--ease) forwards; }
+
+@media (max-width: 560px) {
+  .hl-ritual { grid-template-columns: 1fr; gap: 6px; }
+  .hl-ritual .hl-plan__k { padding-top: 0; }
+  .hl-goal { grid-template-columns: minmax(0,1fr) 64px 40px; gap: 8px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nu-view[data-on="true"] .hl-fade { animation: none; opacity: 1; transform: none; }
+}
