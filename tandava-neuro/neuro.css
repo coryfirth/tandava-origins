@@ -157,6 +157,8 @@
 .nu-card .btn { align-self: flex-start; }
 /* A little air between the fine print and the button under it. */
 .nu-card__cta { margin-top: clamp(6px, 1vw, 12px); }
+/* Two calls to action side by side: take the place, or ask about it first. */
+.nu-card__ctas { display: flex; flex-wrap: wrap; gap: 10px; margin-top: clamp(6px, 1vw, 12px); }
 
 /* ----------------------------------------------------------- apollo -- */
 .nu-apollo { background: var(--white); }
