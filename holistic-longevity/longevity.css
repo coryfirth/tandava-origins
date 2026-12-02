@@ -5,10 +5,6 @@
    eight plain weeks. This file holds that one difference.
    ========================================================================== */
 
-/* Koya's photo is a tall portrait, not the 4:5 the team shots are, so the
-   round crop has to start at the top to land her face in the middle. */
-.nu-path__hub img.hl-hub { object-position: 50% 0%; }
-
 /* Three named stretches in place of Neuro's eight week pips. */
 .hl-miles { padding-top: 14px; border-top: 1px solid rgba(48,64,40,.1); }
 .hl-miles__track { display: flex; gap: 6px; }
