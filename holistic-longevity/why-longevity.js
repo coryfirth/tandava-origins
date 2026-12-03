@@ -52,24 +52,12 @@
   var CLAY_RGB = '200,135,90';
   var SAGE_RGB = '143,165,148';
 
-  /* ------------------------------------------------ the scattered field -- */
-  /* One seeded generator, so the field is identical on every visit. */
+  /* One seeded generator, so the sky is identical on every visit. */
   var seed = 11;
   function rnd() { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }
 
-  var bg = [], i;
-  for (i = 0; i < 44; i++) { bg.push([0.04 + rnd() * 0.92, 0.05 + rnd() * 0.9]); }
-
-  var bgEdges = [];
-  bg.forEach(function (p, idx) {
-    var near = bg.map(function (q, k) { return [k, Math.hypot(p[0] - q[0], p[1] - q[1])]; })
-                 .filter(function (e) { return e[0] !== idx; })
-                 .sort(function (a, b) { return a[1] - b[1]; });
-    near.slice(0, 2).forEach(function (e) { if (idx < e[0]) { bgEdges.push([idx, e[0]]); } });
-  });
-
   /* ------------------------------------------------------ the geometry -- */
-  var C = [.50, .60];
+  var C = [.50, .60];   /* snapped onto a star once the sky is sown */
 
   var ROOTS = [
     { path: [C, [.36, .645], [.24, .700], [.13, .735]], name: 'Sleep',     dy:  26 },
@@ -92,6 +80,78 @@
   ];
 
   var LEAF_AT = [.52, .86];
+
+  /* ---------------------------------------------------------- the sky -- */
+  /* The field comes first and the tree is found inside it. Every path is
+     resampled into a chain of points roughly as far apart as the stars
+     around them, each one snapped onto a star, and every link in that
+     chain is added to the faint network. So the orange never draws a line
+     that was not already in the sky: it travels dot to line to dot along
+     one that was. With the field this full you cannot pick the route out
+     until it lights.
+     Nothing here moves. Drift or sway would slide the drawing off its own
+     stars, so only the twinkle changes. */
+  var SKY = [], EDGES = [], seenEdge = {};
+
+  function star(q) {
+    for (var k = 0; k < SKY.length; k++) {
+      if (Math.hypot(SKY[k][0] - q[0], SKY[k][1] - q[1]) < .013) { return SKY[k]; }
+    }
+    SKY.push(q);
+    return q;
+  }
+
+  function key(a, b) {
+    var x1 = a[0].toFixed(4) + ',' + a[1].toFixed(4), x2 = b[0].toFixed(4) + ',' + b[1].toFixed(4);
+    return x1 < x2 ? x1 + '|' + x2 : x2 + '|' + x1;
+  }
+  function edge(a, b) {
+    if (a === b) { return; }
+    var k = key(a, b);
+    if (seenEdge[k]) { return; }
+    seenEdge[k] = 1;
+    EDGES.push([a, b]);
+  }
+
+  /* A smooth path becomes a run of stars about one star-gap apart. */
+  var GAP = .046;
+  function chain(path) {
+    var n = Math.max(2, Math.round(lens(path).tot / GAP)), out = [], k, q;
+    for (k = 0; k <= n; k++) {
+      q = star(at(path, k / n));
+      if (out[out.length - 1] !== q) { out.push(q); }
+    }
+    for (k = 1; k < out.length; k++) { edge(out[k - 1], out[k]); }
+    return out;
+  }
+
+  C = star(C);
+  ROOTS.forEach(function (r) { r.path = chain(r.path); });
+  TRUNK = chain(TRUNK);
+  BRANCH.forEach(function (b) { b.path = chain(b.path); });
+
+  /* The rituals hang just off their branch, each on a star of its own. */
+  var LEAVES = [];
+  BRANCH.forEach(function (b, bi) {
+    LEAF_AT.forEach(function (f, li) {
+      var q = at(b.path, f);
+      var side = ((bi + li) % 2 ? 1 : -1) * .018;
+      LEAVES.push(star([q[0] + side, q[1] + side * (li % 2 ? 1 : -1)]));
+    });
+  });
+
+  var i;
+  for (i = 0; i < 190; i++) { star([0.02 + rnd() * 0.96, 0.02 + rnd() * 0.96]); }
+
+  /* Then every star reaches for its two nearest, which fills the rest of
+     the field with the same kind of line the tree is made of. */
+  SKY.slice().forEach(function (q) {
+    SKY.filter(function (r) { return r !== q; })
+       .map(function (r) { return [r, Math.hypot(q[0] - r[0], q[1] - r[1])]; })
+       .sort(function (a, b) { return a[1] - b[1]; })
+       .slice(0, 2)
+       .forEach(function (e) { edge(q, e[0]); });
+  });
 
   /* --------------------------------------------------------- the steps -- */
   function show(i, manual) {
@@ -159,15 +219,6 @@
     }
     return out;
   }
-
-  /* A barely-there sway, strongest at the top of the tree and nothing at
-     the base, so the branches move the way a real one would. */
-  function sway(p, now) {
-    if (still) { return p; }
-    var amt = Math.max(0, .62 - p[1]) * .022;
-    return [p[0] + Math.sin(now / 2600 + p[1] * 9) * amt, p[1]];
-  }
-  function swayPath(path, now) { return path.map(function (p) { return sway(p, now); }); }
 
   /* -------------------------------------------------------- the canvas -- */
   function draw(now) {
@@ -253,12 +304,14 @@
       dot(p, r * b, color, a);
     }
 
-    /* ------------------------------------------- the scattered field -- */
-    bgEdges.forEach(function (e) { line([bg[e[0]], bg[e[1]]], SAGE, 1, .07); });
-    bg.forEach(function (p, k) {
+    /* ------------------------------------------------------- the sky -- */
+    /* The stars hold still. They are the points the tree is drawn through,
+       so anything that moved them would pull the drawing off its own
+       field. Only the twinkle changes. */
+    EDGES.forEach(function (e) { line(e, SAGE, 1, .055); });
+    SKY.forEach(function (p, k) {
       var tw = still ? 1 : .55 + .45 * Math.sin(now / 3400 + k * 1.7);
-      var dx = still ? 0 : Math.sin(now / 9000 + k) * .004;
-      dot([p[0] + dx, p[1]], 1.6 + (k % 3) * .5, SAGE, .20 * tw + .08);
+      dot(p, 1.4 + (k % 3) * .4, SAGE, .17 * tw + .07);
     });
 
     /* --------------------------------------------------- 01 the roots -- */
@@ -270,8 +323,9 @@
         var f = drawing && !still ? ease((t - k * 220) / 950) : 1;
         line(partial(r.path, f), CLAY, drawing ? 2.6 : 2.2, drawing ? .85 : .7);
         if (f >= 1) {
-          node(r.path[3], drawing ? 5 : 4.5, CLAY, drawing ? 1 : .9);
-          if (labels) { label(r.path[3], r.name, CREAM, r.dy); }
+          var end = r.path[r.path.length - 1];
+          node(end, drawing ? 5 : 4.5, CLAY, drawing ? 1 : .9);
+          if (labels) { label(end, r.name, CREAM, r.dy); }
         }
       });
       node(C, drawing ? 6.5 : 6, CLAY, 1);
@@ -287,15 +341,15 @@
       drawRoots(false, false);
 
       var ft = still ? 1 : ease(t / 1100);
-      line(swayPath(partial(TRUNK, ft), now), CLAY, 3.4, .9);
+      line(partial(TRUNK, ft), CLAY, 3.4, .9);
 
       BRANCH.forEach(function (b, k) {
         var f = still ? 1 : ease((t - 1100 - k * 190) / 1000);
         if (f <= 0) { return; }
-        var pts = swayPath(partial(b.path, f), now);
+        var pts = partial(b.path, f);
         line(pts, CLAY, 2.4, .85);
         if (f >= 1) {
-          var tip = sway(b.path[3], now);
+          var tip = b.path[b.path.length - 1];
           if (W < 430) { numNode(tip, k + 1); }
           else { node(tip, 4.5, CLAY, 1); label(tip, b.name, CREAM, b.dy); }
         }
@@ -310,8 +364,8 @@
     if (step === 2) {
       drawRoots(false, false);
 
-      line(swayPath(TRUNK, now), CLAY, 3.4, .9);
-      BRANCH.forEach(function (b) { line(swayPath(b.path, now), CLAY, 2.4, .85); });
+      line(TRUNK, CLAY, 3.4, .9);
+      BRANCH.forEach(function (b) { line(b.path, CLAY, 2.4, .85); });
 
       /* One ritual at a time, filling the tree from the inside out. Each one
          arrives with a ring that opens and fades, so it reads as unlocked
@@ -323,9 +377,8 @@
       order.forEach(function (o, k) {
         var a = still ? 1 : ease((t - 500 - k * 320) / 480);
         if (a <= 0) { return; }
-        var p = sway(at(BRANCH[o[0]].path, LEAF_AT[o[1]]), now);
-        var side = (k % 2 ? 1 : -1) * .014;
-        var q = [p[0] + side, p[1] + side * (o[1] % 2 ? 1 : -1)];
+        /* The star this ritual lights was already in the sky. */
+        var q = LEAVES[o[0] * LEAF_AT.length + o[1]];
         var sage = k % 3 === 1;
         /* A soft halo on each one, so a new ritual registers as a small
            light coming on rather than another dot on the branch. */
@@ -336,7 +389,7 @@
       /* The seven areas stay named, so the rituals are clearly landing in
          the parts of life step two set out. */
       BRANCH.forEach(function (b, k) {
-        var tip = sway(b.path[3], now);
+        var tip = b.path[b.path.length - 1];
         if (W < 430) { numNode(tip, k + 1); }
         else { node(tip, 4.5, CLAY, 1); label(tip, b.name, CREAM, b.dy); }
       });
