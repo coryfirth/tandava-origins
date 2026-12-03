@@ -83,3 +83,11 @@
 .nu-step__dots i[data-on="koya"] { background: #C8875A; }
 .nu-step__icons[data-who="cory"] span { background: rgba(143,165,148,.16); color: #5A6E61; }
 .nu-step__icons[data-who="koya"] span { background: rgba(200,135,90,.14); color: #A5673B; }
+
+/* Buttons are parked until the booking and checkout links are set up. They
+   keep their place and their look, but a <span class="btn"> has nowhere to
+   go, so it should not invite a press either. */
+span.btn { cursor: default; }
+span.btn:hover, span.btn:active { transform: none; }
+span.btn--forest:hover { background: var(--forest); }
+span.btn--outline:hover { border-color: rgba(33,44,40,.35); background: transparent; }
