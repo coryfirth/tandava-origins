@@ -394,8 +394,6 @@
         else { node(tip, 4.5, CLAY, 1); label(tip, b.name, CREAM, b.dy); }
       });
 
-      label([.50, .555], 'Rooted', MUTED, 0);
-
       var day = still ? 90 : Math.max(1, Math.min(90, Math.round(t / DUR * 90)));
       x.font = "500 15px 'Outfit', system-ui, sans-serif";
       x.fillStyle = MUTED; x.textAlign = 'right';
